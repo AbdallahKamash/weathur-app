@@ -5,9 +5,10 @@ The sun is the control: each of its 24 rays is an hour, and a longer ray is a
 warmer one. Drag around the ring to see the weather at that time.
 
 <p>
-  <img src="docs/screenshots/dial.png" width="30%" alt="Sun dial showing tomorrow at noon in London">
-  <img src="docs/screenshots/dark.png" width="30%" alt="Sun dial in dark mode">
-  <img src="docs/screenshots/search.png" width="30%" alt="Searching for a city">
+  <img src="docs/screenshots/dial.png" width="24%" alt="Sun dial at noon in London, with clouds drifting behind it">
+  <img src="docs/screenshots/dark.png" width="24%" alt="Sun dial before sunrise, dark with stars">
+  <img src="docs/screenshots/widgets.png" width="24%" alt="Medium and large widgets on an Android home screen">
+  <img src="docs/screenshots/search.png" width="24%" alt="Searching for a city">
 </p>
 
 - The sky moves with the real wind, rain, snow and cloud, and night falls when you
