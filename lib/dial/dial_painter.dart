@@ -8,7 +8,7 @@ import 'package:weathur_app/theme/app_theme.dart';
 /// Radii as a share of half the dial's width.
 const discRadius = 0.5, ringInner = 0.53, _rayStart = 0.64;
 
-/// Where the crescent is cut, in canvas radians (up and to the right).
+/// Where the moon's dark side is centred, in canvas radians (up and to the right).
 const moonBiteAngle = -0.65;
 
 enum RayTone { none, past, night, day }
@@ -90,14 +90,16 @@ class DialPainter extends CustomPainter {
       canvas.drawPath(disc, Paint()..color = colors.ink);
       return;
     }
-    // The bite slides in from outside the disc.
+    // The dark side slides in from outside. It is shaded rather than cut out,
+    // so the disc always looks whole.
     final away = lerpDouble(1.75, 1.33, look.moon)! * r * discRadius;
-    final bite = Path()
+    final dark = Path()
       ..addOval(Rect.fromCircle(
         center: c + Offset(cos(moonBiteAngle), sin(moonBiteAngle)) * away,
         radius: r * discRadius * 0.66,
       ));
-    canvas.drawPath(Path.combine(PathOperation.difference, disc, bite),
+    canvas.drawPath(disc, Paint()..color = colors.ghost);
+    canvas.drawPath(Path.combine(PathOperation.difference, disc, dark),
         Paint()..color = colors.ink);
   }
 

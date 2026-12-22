@@ -12,8 +12,7 @@ import 'package:weathur_app/theme/app_theme.dart';
 
 import '../support/sample_forecast.dart';
 
-final window =
-    nextHours(sampleForecast(), DateTime.utc(2026, 12, 22, 15, 20));
+final window = nextHours(sampleForecast(), DateTime.utc(2026, 12, 22, 15, 20));
 
 class _Host extends StatefulWidget {
   const _Host({required this.scroll, this.start = 0});
@@ -52,7 +51,8 @@ void main() {
   late ScrollController scroll;
   setUp(() => scroll = ScrollController());
 
-  int selected(WidgetTester t) => t.state<_HostState>(find.byType(_Host)).selected;
+  int selected(WidgetTester t) =>
+      t.state<_HostState>(find.byType(_Host)).selected;
 
   Offset onRing(WidgetTester t, num clockHour, [double reach = 0.78]) {
     final box = t.getRect(find.byKey(const Key('dial-face')));
@@ -66,7 +66,8 @@ void main() {
     expect(slotLabel(window.slots[selected(t)]), '6 PM');
   });
 
-  testWidgets('dragging along the ring changes hour and does not scroll', (t) async {
+  testWidgets('dragging along the ring changes hour and does not scroll',
+      (t) async {
     await t.pumpWidget(_Host(scroll: scroll));
     final g = await t.startGesture(onRing(t, 15));
     for (var h = 15.0; h <= 20; h += 0.25) {
@@ -111,8 +112,8 @@ void main() {
 
   testWidgets('one haptic per hour change', (t) async {
     final calls = <MethodCall>[];
-    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform, (c) async {
+    t.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (c) async {
       if (c.method == 'HapticFeedback.vibrate') calls.add(c);
       return null;
     });
@@ -135,7 +136,8 @@ void main() {
     expect(r * (1 - ringInner), greaterThanOrEqualTo(48));
   });
 
-  testWidgets('a night hour cuts a crescent from the disc', (t) async {
+  testWidgets('a night hour shades part of the disc and leaves no hole',
+      (t) async {
     Future<Color> pixel() async {
       await t.pump(); // Starts the turn.
       await t.pump(const Duration(seconds: 1));
@@ -144,7 +146,8 @@ void main() {
       final face = t.getRect(find.byKey(const Key('dial-face')));
       final top = t.getTopLeft(find.byKey(const Key('shot')));
       const a = moonBiteAngle;
-      final p = face.center - top +
+      final p = face.center -
+          top +
           Offset(cos(a), sin(a)) * (face.width / 2 * discRadius * 0.93);
       late Color c;
       await t.runAsync(() async {
@@ -158,8 +161,11 @@ void main() {
     }
 
     await t.pumpWidget(_Host(scroll: scroll));
-    expect((await pixel()).a, 1, reason: 'day disc is whole');
+    final day = await pixel();
+    expect(day.a, 1);
     await t.tapAt(onRing(t, 21));
-    expect((await pixel()).a, 0, reason: 'night disc is cut');
+    final night = await pixel();
+    expect(night.a, 1, reason: 'the disc stays whole');
+    expect(night, isNot(day), reason: 'its dark side is shaded');
   });
 }

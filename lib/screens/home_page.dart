@@ -110,7 +110,10 @@ class _HomePageState extends State<HomePage> {
             child: Column(children: [
               _Header(app: _app),
               // Leaves room for the header and buttons in landscape.
-              _DialArea(app: _app, maxHeight: max(230, box.maxHeight - 150)),
+              _DialArea(
+                  app: _app,
+                  maxHeight: max(230, box.maxHeight - 150),
+                  beside: true),
             ]),
           ),
         ),
@@ -234,10 +237,14 @@ class _Header extends StatelessWidget {
 }
 
 class _DialArea extends StatelessWidget {
-  const _DialArea({required this.app, required this.maxHeight});
+  const _DialArea(
+      {required this.app, required this.maxHeight, this.beside = false});
 
   final AppServices app;
   final double maxHeight;
+
+  /// Whether the details are next to the dial instead of under it.
+  final bool beside;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +253,8 @@ class _DialArea extends StatelessWidget {
     final last = weather.window.slots.length - 1;
     return Column(children: [
       Stack(children: [
-        Positioned.fill(child: Sky(cloud: now.cloud, code: now.code)),
+        Positioned.fill(
+            child: Sky(cloud: now.cloud, code: now.code, inset: beside)),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Space.s),
           child: ConstrainedBox(

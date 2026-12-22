@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:weathur_app/theme/app_theme.dart';
 
@@ -20,10 +22,14 @@ Falling fallingFor(int code) {
 
 /// Clouds drifting behind the dial, as many as the hour has cloud cover.
 class Sky extends StatefulWidget {
-  const Sky({super.key, required this.cloud, required this.code});
+  const Sky(
+      {super.key, required this.cloud, required this.code, this.inset = false});
 
   final int? cloud;
   final int code;
+
+  /// Keeps clouds off the sides, for when those aren't the screen's edges.
+  final bool inset;
 
   @override
   State<Sky> createState() => _SkyState();
@@ -60,8 +66,8 @@ class _SkyState extends State<Sky> with SingleTickerProviderStateMixin {
             duration: Motion.reduced(context) ? Duration.zero : Motion.turn,
             builder: (context, amount, _) => CustomPaint(
               size: Size.infinite,
-              painter: _SkyPainter(
-                  _drift, amount, fallingFor(widget.code), c.cloud, c.ghost),
+              painter: _SkyPainter(_drift, amount, fallingFor(widget.code),
+                  widget.inset, c.cloud, c.ghost),
             ),
           ),
         ),
@@ -71,12 +77,14 @@ class _SkyState extends State<Sky> with SingleTickerProviderStateMixin {
 }
 
 class _SkyPainter extends CustomPainter {
-  _SkyPainter(this.drift, this.amount, this.falling, this.cloud, this.drop)
+  _SkyPainter(
+      this.drift, this.amount, this.falling, this.inset, this.cloud, this.drop)
       : super(repaint: drift);
 
   final Animation<double> drift;
   final double amount;
   final Falling falling;
+  final bool inset;
   final Color cloud, drop;
 
   // The lobes of the original cloud artwork, in its 376 by 240 frame.
@@ -91,17 +99,24 @@ class _SkyPainter extends CustomPainter {
   // Scattered, but the same every time.
   static double _scatter(int i, int salt) => ((i * 37 + salt * 61) % 101) / 101;
 
+  /// Centre of a cloud that stays whole inside [space].
+  static double _within(double space, double cloud, double t) =>
+      cloud / 2 + 2 + (space - cloud - 4) * t;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Offset.zero & size);
     final paint = Paint()..color = cloud;
     for (var i = 0; i < amount; i++) {
-      final shown = (amount - i).clamp(0.0, 1.0);
+      final along = (drift.value * (1 + i % 2) + _scatter(i, 1)) % 1;
+      var shown = (amount - i).clamp(0.0, 1.0);
+      // With no screen edge to drift behind, clouds grow and shrink instead.
+      if (inset) shown *= min(1.0, min(along, 1 - along) * 10);
       final width = 90 + 80 * _scatter(i, 3), scale = width / 376 * shown;
-      final x = ((drift.value * (1 + i % 2) + _scatter(i, 1)) % 1) *
-              (size.width + width) -
-          width / 2;
-      final y = size.height * (0.06 + 0.88 * _scatter(i, 2));
+      final x = inset
+          ? _within(size.width, width, along)
+          : along * (size.width + width) - width / 2;
+      final y = _within(size.height, width * 240 / 376, _scatter(i, 2));
       for (final (dx, dy, r) in _lobes) {
         canvas.drawCircle(
             Offset(x + (dx - 188) * scale, y + (dy - 120) * scale),
@@ -133,6 +148,7 @@ class _SkyPainter extends CustomPainter {
   bool shouldRepaint(_SkyPainter old) =>
       old.amount != amount ||
       old.falling != falling ||
+      old.inset != inset ||
       old.cloud != cloud ||
       old.drop != drop;
 }
