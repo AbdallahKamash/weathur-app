@@ -29,7 +29,8 @@ class PillButton extends StatelessWidget {
             WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),
         shape: const WidgetStatePropertyAll(StadiumBorder()),
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-        animationDuration: Motion.quick,
+        animationDuration:
+            Motion.reduced(context) ? Duration.zero : Motion.quick,
         side: WidgetStateProperty.resolveWith((s) => BorderSide(
             width: 2,
             color: s.contains(WidgetState.disabled) ? c.ghost : c.ink)),
