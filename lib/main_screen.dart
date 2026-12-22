@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:weathur_app/config.dart';
 import 'package:weathur_app/temp_graph_hours.dart';
@@ -12,7 +12,6 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
-import 'package:percentages_with_animation/percentages_with_animation.dart';
 import 'package:radial_progress/radial_progress.dart';
 import 'package:weathur_app/forecast.dart' as fc;
 import 'package:http/http.dart' as http;
@@ -76,19 +75,19 @@ class _MainScreenState extends State<MainScreen> {
     Widget tiles(index, ctx) {
       switch (index) {
         case 0:
-          return TempGraphHours();
+          return const TempGraphHours();
         case 1:
           return RadialProgressWidget(
             diameter: 200,
             percent: 8 / 11,
-            bgLineColor: secondColor!.withOpacity(0.08),
+            bgLineColor: secondColor!.withValues(alpha: 0.08),
             progressLineWidth: 13,
             progressLineColors: [secondColor!],
             startAngle: StartAngle.top,
             centerChild: Text(
               'UV  ${fss!.current.uv.round()}',
               maxLines: 1,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -101,17 +100,17 @@ class _MainScreenState extends State<MainScreen> {
               FittedBox(
                   child: Icon(
                     Icons.water_drop_rounded,
-                    color: secondColor!.withOpacity(0.08),
+                    color: secondColor!.withValues(alpha: 0.08),
                     size: 200,
                   )),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('Humidity'),
+                  const Text('Humidity'),
                   Text(
                     '${fss!.current.humidity.round()}%',
-                    style: TextStyle(fontSize: 25, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w600),
                   )
                 ],
               ),
@@ -153,19 +152,19 @@ class _MainScreenState extends State<MainScreen> {
                   size: 12,
                   weight: 700,
                   opticalSize: 20,
-                  color: secondColor!.withOpacity(0.3),
+                  color: secondColor!.withValues(alpha: 0.3),
                 ),
                 RadialProgressWidget(
                   diameter: 200,
                   percent: fss!.current.airQuality['us-epa-index']! / 6,
-                  bgLineColor: secondColor!.withOpacity(0.08),
+                  bgLineColor: secondColor!.withValues(alpha: 0.08),
                   progressLineWidth: 13,
                   progressLineColors: [secondColor!],
                   startAngle: StartAngle.top,
                   centerChild: Text(
                     'AQI \n lvl ${fss!.current.airQuality['us-epa-index']!.round()}',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -175,7 +174,7 @@ class _MainScreenState extends State<MainScreen> {
             ),
           );
         case 5:
-          return Text('dsafsdfd');
+          return const Text('dsafsdfd');
         default:
           return const Text('Hello');
       }
@@ -210,7 +209,7 @@ class _MainScreenState extends State<MainScreen> {
                           children: [
                             SvgPicture.asset(
                               'assets/SVGs/Asset 1testsun.svg',
-                              color: secondColor!.withOpacity(1),
+                              color: secondColor!.withValues(alpha: 1),
                               fit: BoxFit.contain,
                             ).animate(onComplete: (ct) {
                               ct.repeat();
@@ -287,7 +286,7 @@ class _MainScreenState extends State<MainScreen> {
                                 return DefaultTextStyle(
                                   style: TextStyle(color: secondColor, fontFamily: 'ClashDisplay'),
                                   child: Container(
-                                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: secondColor!.withOpacity(0.05)),
+                                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: secondColor!.withValues(alpha: 0.05)),
                                     child: Center(
                                         child: Padding(
                                       padding: const EdgeInsets.all(10.0),
@@ -319,7 +318,7 @@ Widget clouds() {
   final x = getRandomDouble(-1, 1);
   return Transform.scale(
     scale: getRandomDouble(0.1, 0.4),
-    child: SvgPicture.asset('assets/SVGs/Asset 3testcolud.svg', color: secondColor!.withOpacity(0.08)),
+    child: SvgPicture.asset('assets/SVGs/Asset 3testcolud.svg', color: secondColor!.withValues(alpha: 0.08)),
   ).animate(onComplete: (ct) {
     ct.repeat();
   }).slide(
@@ -351,19 +350,19 @@ Widget directionArrow() {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          const Text(
             'Wind',
             textAlign: TextAlign.center,
           ),
           Text(
             fss!.current.windDir,
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           Text(
             '${fss!.current.windDegree}°',
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.w600),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ],
       )

@@ -1,7 +1,7 @@
 // ignore_for_file: unused_import
 
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:weathur_app/vars.dart';
 import 'package:loading_indicator/loading_indicator.dart';

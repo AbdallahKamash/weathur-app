@@ -1,5 +1,5 @@
 import 'package:chart_sparkline/chart_sparkline.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weathur_app/vars.dart';
 import 'package:intl/intl.dart';
 
@@ -58,111 +58,109 @@ class _TempGraphHoursState extends State<TempGraphHours> {
       );
     }
 
-    return Container(
-      child: ShaderMask(
-        shaderCallback: (Rect rect) {
-          return LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [secondColor!, secondColor!.withOpacity(0), Colors.transparent, secondColor!],
-            stops: const [0.0, 0.05, 0.95, 1.0],
-          ).createShader(rect);
-        },
-        blendMode: BlendMode.dstOut,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Flex(
-            direction: Axis.vertical,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              // Row(
-              //   children: [
-              //     for (int i = 0; i < temps.length; i++)
-              //       Flex(
-              //         direction: Axis.horizontal,
-              //         crossAxisAlignment: CrossAxisAlignment.center,
-              //         mainAxisAlignment: MainAxisAlignment.center,
-              //         children: [
-              //           Flexible(
-              //             child: Text(
-              //               hours[i],
-              //               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: secondColor!),
-              //             ),
-              //           ),
-              //           Flexible(child: iconImage(icons[i], 1)),
-              //           Flexible(
-              //             child: Text(
-              //               '${temps[i].round()}°',
-              //               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              //             ),
-              //           ),
-              //         ],
-              //       ),
-              //   ],
-              // ),
-
-              Flex(
-                direction: Axis.horizontal,
-                children: [
-                  for (int i = 0; i < temps.length; i++)
-                    Container(
-                      width: 60,
-                      child: Center(
-                        child: Text(
-                          hours[i],
-                          style: TextStyle(fontWeight: FontWeight.w400, color: secondColor!),
-                        ),
+    return ShaderMask(
+      shaderCallback: (Rect rect) {
+        return LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [secondColor!, secondColor!.withOpacity(0), Colors.transparent, secondColor!],
+          stops: const [0.0, 0.05, 0.95, 1.0],
+        ).createShader(rect);
+      },
+      blendMode: BlendMode.dstOut,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Flex(
+          direction: Axis.vertical,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            // Row(
+            //   children: [
+            //     for (int i = 0; i < temps.length; i++)
+            //       Flex(
+            //         direction: Axis.horizontal,
+            //         crossAxisAlignment: CrossAxisAlignment.center,
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           Flexible(
+            //             child: Text(
+            //               hours[i],
+            //               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: secondColor!),
+            //             ),
+            //           ),
+            //           Flexible(child: iconImage(icons[i], 1)),
+            //           Flexible(
+            //             child: Text(
+            //               '${temps[i].round()}°',
+            //               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            //             ),
+            //           ),
+            //         ],
+            //       ),
+            //   ],
+            // ),
+    
+            Flex(
+              direction: Axis.horizontal,
+              children: [
+                for (int i = 0; i < temps.length; i++)
+                  SizedBox(
+                    width: 60,
+                    child: Center(
+                      child: Text(
+                        hours[i],
+                        style: TextStyle(fontWeight: FontWeight.w400, color: secondColor!),
                       ),
-                    )
-                ],
-              ),
-              Flex(
-                direction: Axis.horizontal,
-                children: [
-                  for (int i = 0; i < temps.length; i++)
-                    Container(
-                      width: 60,
-                      child: Center(
-                        child: Text(
-                          '${temps[i].round()}°',
-                          style: TextStyle(fontWeight: FontWeight.w600, color: secondColor!),
-                        ),
+                    ),
+                  )
+              ],
+            ),
+            Flex(
+              direction: Axis.horizontal,
+              children: [
+                for (int i = 0; i < temps.length; i++)
+                  SizedBox(
+                    width: 60,
+                    child: Center(
+                      child: Text(
+                        '${temps[i].round()}°',
+                        style: TextStyle(fontWeight: FontWeight.w600, color: secondColor!),
                       ),
-                    )
-                ],
-              ),
-              // Flex(
-              //   direction: Axis.horizontal,
-              //   children: [
-              //     for (int i = 0; i < temps.length; i++)
-              //       Container(
-              //         width: 60,
-              //         child: Center(
-              //           child: Icon(Icons.ac_unit, color: secondColor, size: 30,),
-              //         ),
-              //       )
-              //   ],
-              // ),
-
-              graph(),
-              // Flex(
-              //   direction: Axis.horizontal,
-              //   children: [
-              //     for (int i = 0; i < temps.length; i++)
-              //       SizedBox(
-              //           width: 60,
-              //           child: Row(
-              //             crossAxisAlignment: CrossAxisAlignment.center,
-              //             mainAxisAlignment: MainAxisAlignment.center,
-              //             children: [
-              //               Text('${rainChance[i]}%', style: TextStyle(fontWeight: FontWeight.w500, color: secondColor!)),
-              //             ],
-              //           )),
-              //   ],
-              // ),
-            ],
-          ),
+                    ),
+                  )
+              ],
+            ),
+            // Flex(
+            //   direction: Axis.horizontal,
+            //   children: [
+            //     for (int i = 0; i < temps.length; i++)
+            //       Container(
+            //         width: 60,
+            //         child: Center(
+            //           child: Icon(Icons.ac_unit, color: secondColor, size: 30,),
+            //         ),
+            //       )
+            //   ],
+            // ),
+    
+            graph(),
+            // Flex(
+            //   direction: Axis.horizontal,
+            //   children: [
+            //     for (int i = 0; i < temps.length; i++)
+            //       SizedBox(
+            //           width: 60,
+            //           child: Row(
+            //             crossAxisAlignment: CrossAxisAlignment.center,
+            //             mainAxisAlignment: MainAxisAlignment.center,
+            //             children: [
+            //               Text('${rainChance[i]}%', style: TextStyle(fontWeight: FontWeight.w500, color: secondColor!)),
+            //             ],
+            //           )),
+            //   ],
+            // ),
+          ],
         ),
       ),
     );

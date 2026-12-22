@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weathur_app/vars.dart';
 
 Widget weatherCarousel(Size s) {
@@ -7,7 +7,7 @@ Widget weatherCarousel(Size s) {
       padding: const EdgeInsets.all(30),
       constraints: const BoxConstraints(),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.05),
+        color: Colors.black.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(36),
       ),
       child: Column(

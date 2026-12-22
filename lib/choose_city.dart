@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:loading_indicator/loading_indicator.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
@@ -37,7 +37,7 @@ class _ChooseCityState extends State<ChooseCity> {
       height: isPressed ? 50 : 55,
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          color: isPressed ? secondColor! : secondColor!.withOpacity(0),
+          color: isPressed ? secondColor! : secondColor!.withValues(alpha: 0),
           border: Border.fromBorderSide(BorderSide(color: secondColor!, width: 2))),
       child: InkWell(
           splashFactory: NoSplash.splashFactory,

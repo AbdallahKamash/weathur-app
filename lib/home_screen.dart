@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weathur_app/config.dart';
-import 'package:weathur_app/temp_graph_hours.dart';
 import 'package:weathur_app/toast.dart';
 import 'package:weathur_app/weather_carousel.dart';
 import 'package:loading_indicator/loading_indicator.dart';
@@ -65,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           Center(
               child: fss != null ? RefreshIndicator.adaptive(
-                  backgroundColor: Colors.blue.shade900.withOpacity(0.1),
+                  backgroundColor: Colors.blue.shade900.withValues(alpha: 0.1),
                   color: mainColor,
                   onRefresh: () async {
                     getData();
@@ -115,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                     //TODO: dialog
                                   },
                                   child: Container(
-                                    decoration: BoxDecoration(color: Colors.black.withOpacity(0.05), borderRadius: BorderRadius.circular(20)),
+                                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(20)),
                                     child: Padding(
                                       padding: const EdgeInsets.all(15.0),
                                       child: Column(

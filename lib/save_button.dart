@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weathur_app/main_screen.dart';
 import 'package:weathur_app/vars.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -40,7 +40,7 @@ class _SaveButtonState extends State<SaveButton> {
       margin: EdgeInsets.all(isPressed ? 15 : 20),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          color: isPressed ? secondColor! : secondColor!.withOpacity(0),
+          color: isPressed ? secondColor! : secondColor!.withValues(alpha: 0),
           border: Border.fromBorderSide(BorderSide(color: secondColor!, width: 2))),
       child: InkWell(
           splashFactory: NoSplash.splashFactory,
