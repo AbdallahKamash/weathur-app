@@ -78,6 +78,9 @@ class _SettingsSheet extends StatelessWidget {
                   onChanged: settings.setTheme,
                 ),
               ),
+              const SizedBox(height: Space.s),
+              Text('Auto is light for daytime hours and dark at night.',
+                  style: text.labelMedium),
             ],
           ),
         );

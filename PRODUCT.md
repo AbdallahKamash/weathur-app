@@ -15,6 +15,10 @@ and Clash Display, with no accent colour.
 - be harder to read than a plain list
 - leave someone stuck because they refused location or lost their connection
 
-**Out of scope:** alerts, notifications, widgets, accounts and maps.
+**Widgets:** the same dial on iOS and Android home screens, and on the iPhone
+Lock Screen.
 
-Details: `docs/superpowers/specs/2026-12-22-sun-dial-redesign-design.md`
+**Out of scope:** alerts, notifications, accounts and maps.
+
+Details: `docs/superpowers/specs/2026-12-22-sun-dial-redesign-design.md` and
+`docs/superpowers/specs/2026-12-22-immersive-and-widgets-design.md`

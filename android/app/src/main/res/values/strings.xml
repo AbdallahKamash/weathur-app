@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Weathur</string>
+    <string name="widget_small">Sun dial</string>
+    <string name="widget_medium">Next hours</string>
+    <string name="widget_large">Next days</string>
+    <string name="widget_small_about">The next 24 hours as a sun, and the temperature now.</string>
+    <string name="widget_medium_about">The dial, your city and the hours ahead.</string>
+    <string name="widget_large_about">The dial, your city and the days ahead.</string>
+</resources>

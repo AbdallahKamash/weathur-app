@@ -10,6 +10,9 @@ warmer one. Drag around the ring to see the weather at that time.
   <img src="docs/screenshots/search.png" width="30%" alt="Searching for a city">
 </p>
 
+- The sky moves with the real wind, rain, snow and cloud, and night falls when you
+  turn to a night hour
+- Home screen widgets on iPhone and Android, and Lock Screen widgets on iPhone
 - Hourly temperature, rain, wind and UV, with details behind each tile
 - Up to 10 saved cities, with or without location access
 - Works offline with the last forecast
@@ -26,3 +29,6 @@ warmer one. Drag around the ring to see the weather at that time.
    ```
 
 Pass the same flag to `flutter build`.
+
+The iPhone app's ID and team are in `ios/Flutter/Weathur.xcconfig`.
+`ios/Tools/check_widgets.sh` checks the iPhone widgets against the app on a Mac.

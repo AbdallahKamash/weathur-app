@@ -32,10 +32,11 @@ class SunDial extends StatefulWidget {
   State<SunDial> createState() => _SunDialState();
 }
 
-class _SunDialState extends State<SunDial> with SingleTickerProviderStateMixin {
+class _SunDialState extends State<SunDial> with TickerProviderStateMixin {
   late final _turn = AnimationController(vsync: this, duration: Motion.turn);
+  late final _open = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1100));
   DialLook? _from, _to;
-  Shades? _colors;
   double _size = 0;
   SeamDrag? _drag;
   int _dragged = 0;
@@ -45,7 +46,13 @@ class _SunDialState extends State<SunDial> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _retarget();
+    if (_to == null) _retarget();
+    if (Motion.reduced(context)) {
+      _open.value = 1;
+      _turn.value = 1;
+    } else if (_open.isDismissed) {
+      _open.forward();
+    }
   }
 
   @override
@@ -59,6 +66,7 @@ class _SunDialState extends State<SunDial> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _turn.dispose();
+    _open.dispose();
     super.dispose();
   }
 
@@ -67,39 +75,15 @@ class _SunDialState extends State<SunDial> with SingleTickerProviderStateMixin {
       : DialLook.lerp(_from!, _to!, Motion.curve.transform(_turn.value));
 
   void _retarget() {
-    final colors = Shades.of(context);
-    final next = _build(colors);
-    final jump = _to == null || _colors != colors || Motion.reduced(context);
+    final next = DialLook.of(widget.window, widget.selected);
+    final jump = _to == null || Motion.reduced(context);
     _from = jump ? null : _look;
     _to = next;
-    _colors = colors;
     if (jump) {
       _turn.value = 1;
     } else {
       _turn.forward(from: 0);
     }
-  }
-
-  DialLook _build(Shades colors) {
-    final lengths = List.filled(24, -0.01), chosen = List.filled(24, 0.0);
-    final tones = List.filled(24, colors.paper);
-    final rays = rayLengths([for (final s in _slots) s.reading.tempC]);
-    for (final (i, s) in _slots.indexed) {
-      lengths[s.clockHour] = rays[i] ?? -0.01;
-      tones[s.clockHour] = s.isPast
-          ? colors.ghost
-          : s.reading.isDay
-              ? colors.mid
-              : colors.faint;
-      if (i == widget.selected) chosen[s.clockHour] = 1;
-    }
-    return DialLook(
-      lengths: lengths,
-      tones: tones,
-      chosen: chosen,
-      moon: _slots[widget.selected].reading.isDay ? 0 : 1,
-      seam: _slots.length == 24 ? _slots.first.clockHour : null,
-    );
   }
 
   Offset _fromCentre(Offset p) => p - Offset(_size / 2, _size / 2);
@@ -191,9 +175,10 @@ class _SunDialState extends State<SunDial> with SingleTickerProviderStateMixin {
                 key: const Key('dial-face'),
                 dimension: _size,
                 child: AnimatedBuilder(
-                  animation: _turn,
+                  animation: Listenable.merge([_turn, _open]),
                   builder: (context, child) => CustomPaint(
-                    painter: DialPainter(_look, Shades.of(context)),
+                    painter: DialPainter(_look, Shades.of(context),
+                        opened: _open.value),
                     child: child,
                   ),
                   child: _Centre(

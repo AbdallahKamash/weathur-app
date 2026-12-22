@@ -43,3 +43,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+    // Android's own JSON classes are empty in tests that run on a computer.
+    testImplementation "org.json:json:20240303"
+}

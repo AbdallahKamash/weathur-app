@@ -1,0 +1,4 @@
+// The app and its widgets share these. Change the ID and team here only.
+WEATHUR_APP_ID = com.kamash.apptest1
+WEATHUR_APP_GROUP = group.$(WEATHUR_APP_ID)
+DEVELOPMENT_TEAM = J9VVK84L9D

@@ -15,6 +15,9 @@ class WeatherRepository {
   final Box<String> _box;
   final DateTime Function() _now;
 
+  /// The last forecast as it was stored.
+  String? savedText(String cityKey) => _box.get(cityKey);
+
   SavedForecast? cached(String cityKey) {
     final text = _box.get(cityKey);
     if (text == null) return null;

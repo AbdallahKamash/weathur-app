@@ -12,6 +12,7 @@ import 'package:weathur_app/theme/app_theme.dart';
 import 'package:weathur_app/widgets/day_bars.dart';
 import 'package:weathur_app/widgets/pill_button.dart';
 import 'package:weathur_app/widgets/sky.dart';
+import 'package:weathur_app/widgets/small_dial_bar.dart';
 import 'package:weathur_app/widgets/state_message.dart';
 import 'package:weathur_app/widgets/sun_loader.dart';
 import 'package:weathur_app/widgets/tiles.dart';
@@ -27,6 +28,7 @@ class _HomePageState extends State<HomePage> {
   late final AppLifecycleListener _life;
   late final Timer _minute;
   final _scroll = ScrollController();
+  final _dial = GlobalKey();
 
   AppServices get _app => AppServices.of(context);
 
@@ -51,6 +53,10 @@ class _HomePageState extends State<HomePage> {
 
   void _openDay(int i) {
     _app.weather.selectDay(i);
+    _toTop();
+  }
+
+  void _toTop() {
     if (!_scroll.hasClients) return;
     if (Motion.reduced(context)) {
       _scroll.jumpTo(0);
@@ -63,25 +69,43 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final app = _app, weather = app.weather;
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListenableBuilder(
-          listenable: Listenable.merge([weather, app.cities, app.settings]),
-          builder: (context, _) {
-            if (!weather.hasHours) {
-              return Column(children: [
+      body: ListenableBuilder(
+        listenable: Listenable.merge([weather, app.cities, app.settings]),
+        builder: (context, _) {
+          final slot = weather.slot;
+          if (slot == null) {
+            return SafeArea(
+              bottom: false,
+              child: Column(children: [
                 _Header(app: _app),
                 Expanded(child: _nothingToShow()),
-              ]);
-            }
-            return RefreshIndicator(
-              onRefresh: weather.refresh,
-              color: Shades.of(context).paper,
-              backgroundColor: Shades.of(context).ink,
-              child: LayoutBuilder(builder: _content),
+              ]),
             );
-          },
-        ),
+          }
+          return Stack(children: [
+            Positioned.fill(child: Sky(reading: slot.reading)),
+            // Scrolls under the status bar, out over the edge of the screen.
+            SafeArea(
+              top: false,
+              bottom: false,
+              child: RefreshIndicator(
+                edgeOffset: MediaQuery.viewPaddingOf(context).top,
+                onRefresh: weather.refresh,
+                color: Shades.of(context).paper,
+                backgroundColor: Shades.of(context).ink,
+                child: LayoutBuilder(builder: _content),
+              ),
+            ),
+            if (MediaQuery.sizeOf(context).width < 600)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SmallDialBar(
+                    app: app, scroll: _scroll, dial: _dial, onTap: _toTop),
+              ),
+          ]);
+        },
       ),
     );
   }
@@ -100,20 +124,19 @@ class _HomePageState extends State<HomePage> {
 
   Widget _content(BuildContext context, BoxConstraints box) {
     const always = AlwaysScrollableScrollPhysics();
-    final bottom = Space.xl + MediaQuery.viewPaddingOf(context).bottom;
+    final edges = MediaQuery.viewPaddingOf(context);
+    final top = edges.top, bottom = Space.xl + edges.bottom;
     if (box.maxWidth >= 600) {
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: SingleChildScrollView(
             physics: always,
-            padding: EdgeInsets.only(bottom: bottom),
+            padding: EdgeInsets.only(top: top, bottom: bottom),
             child: Column(children: [
               _Header(app: _app),
               // Leaves room for the header and buttons in landscape.
               _DialArea(
-                  app: _app,
-                  maxHeight: max(230, box.maxHeight - 150),
-                  beside: true),
+                  app: _app, maxHeight: max(230, box.maxHeight - top - 150)),
             ]),
           ),
         ),
@@ -121,25 +144,32 @@ class _HomePageState extends State<HomePage> {
           child: SingleChildScrollView(
             physics: always,
             controller: _scroll,
-            padding: EdgeInsets.fromLTRB(Space.s, Space.l, Space.l, bottom),
+            padding:
+                EdgeInsets.fromLTRB(Space.s, top + Space.l, Space.l, bottom),
             child: _Details(app: _app, onOpenDay: _openDay),
           ),
         ),
       ]);
     }
-    return SingleChildScrollView(
+    return CustomScrollView(
       physics: always,
       controller: _scroll,
-      padding: EdgeInsets.only(bottom: bottom),
-      child: Column(children: [
-        _Header(app: _app),
-        _DialArea(app: _app, maxHeight: 420),
-        const SizedBox(height: Space.xl),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.l),
-          child: _Details(app: _app, onOpenDay: _openDay),
+      // The page is short. Screen readers can reach all of it from the top.
+      scrollCacheExtent: const ScrollCacheExtent.pixels(4000),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.only(top: top),
+          sliver: SliverToBoxAdapter(child: _Header(app: _app)),
         ),
-      ]),
+        SliverToBoxAdapter(
+            child: _DialArea(app: _app, maxHeight: 420, dialKey: _dial)),
+        CoveredTop(height: top + SmallDialBar.heightOf(context)),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(Space.l, Space.xl, Space.l, bottom),
+          sliver: SliverToBoxAdapter(
+              child: _Details(app: _app, onOpenDay: _openDay)),
+        ),
+      ],
     );
   }
 }
@@ -154,6 +184,13 @@ String agoText(Duration age) => age.inMinutes < 1
                 ? 'yesterday'
                 : '${age.inDays} days ago';
 
+/// What to call the chosen city.
+String cityName(AppServices app) {
+  final city = app.cities.active;
+  if (city == null || city.name.isNotEmpty) return city?.name ?? '';
+  return app.weather.forecast?.place.name ?? 'Current location';
+}
+
 class _Header extends StatelessWidget {
   // Passed in, so the header is rebuilt whenever the page is.
   const _Header({required this.app});
@@ -165,11 +202,7 @@ class _Header extends StatelessWidget {
     final weather = app.weather;
     final city = app.cities.active;
     final text = Theme.of(context).textTheme;
-    final name = city == null
-        ? ''
-        : city.name.isNotEmpty
-            ? city.name
-            : weather.forecast?.place.name ?? 'Current location';
+    final name = cityName(app);
     final age = weather.age;
     final old = age != null &&
         weather.hasHours &&
@@ -237,37 +270,30 @@ class _Header extends StatelessWidget {
 }
 
 class _DialArea extends StatelessWidget {
-  const _DialArea(
-      {required this.app, required this.maxHeight, this.beside = false});
+  const _DialArea({required this.app, required this.maxHeight, this.dialKey});
 
   final AppServices app;
   final double maxHeight;
-
-  /// Whether the details are next to the dial instead of under it.
-  final bool beside;
+  final Key? dialKey;
 
   @override
   Widget build(BuildContext context) {
     final weather = app.weather;
-    final now = weather.slot!.reading;
     final last = weather.window.slots.length - 1;
     return Column(children: [
-      Stack(children: [
-        Positioned.fill(
-            child: Sky(cloud: now.cloud, code: now.code, inset: beside)),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.s),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
-            child: SunDial(
-              window: weather.window,
-              selected: weather.selected,
-              units: app.settings.units,
-              onSelect: weather.selectHour,
-            ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.s),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SunDial(
+            key: dialKey,
+            window: weather.window,
+            selected: weather.selected,
+            units: app.settings.units,
+            onSelect: weather.selectHour,
           ),
         ),
-      ]),
+      ),
       const SizedBox(height: Space.s),
       Wrap(
         alignment: WrapAlignment.center,

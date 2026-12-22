@@ -10,6 +10,7 @@ import 'package:weathur_app/config.dart';
 import 'package:weathur_app/data/location_source.dart';
 import 'package:weathur_app/data/weather_client.dart';
 import 'package:weathur_app/data/weather_repository.dart';
+import 'package:weathur_app/data/widget_sync.dart';
 import 'package:weathur_app/services.dart';
 import 'package:weathur_app/state/cities_controller.dart';
 import 'package:weathur_app/state/settings_controller.dart';
@@ -30,13 +31,21 @@ Future<void> main() async {
       now: DateTime.now);
   final cities = CitiesController(prefs);
   final location = DeviceLocation();
+  final settings = SettingsController(prefs,
+      region: PlatformDispatcher.instance.locale.countryCode);
+  final weather = WeatherController(
+      repo: repo, cities: cities, location: location, now: DateTime.now);
+  WidgetSync(
+      cities: cities,
+      settings: settings,
+      weather: weather,
+      repo: repo,
+      apiKey: weatherApiKey);
   runApp(WeathurApp(
     services: AppServices(
-      settings: SettingsController(prefs,
-          region: PlatformDispatcher.instance.locale.countryCode),
+      settings: settings,
       cities: cities,
-      weather: WeatherController(
-          repo: repo, cities: cities, location: location, now: DateTime.now),
+      weather: weather,
       repo: repo,
       location: location,
     ),

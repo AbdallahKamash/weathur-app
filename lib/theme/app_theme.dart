@@ -14,18 +14,20 @@ class Shades extends ThemeExtension<Shades> {
   final Color ink, paper;
 
   /// Secondary text: 4.5:1 on both paper and tiles.
-  Color get mid => _mix(0.72);
+  Color get mid => mix(midTone);
 
   /// Marks that still need to be seen, such as night rays: 3:1.
-  Color get faint => _mix(0.52);
+  Color get faint => mix(faintTone);
 
   /// Hours already past.
-  Color get ghost => _mix(0.28);
-  Color get track => _mix(0.14);
-  Color get cloud => _mix(0.1);
-  Color get tile => _mix(0.06);
+  Color get ghost => mix(ghostTone);
+  Color get track => mix(0.14);
+  Color get tile => mix(0.06);
 
-  Color _mix(double t) => Color.lerp(paper, ink, t)!;
+  static const midTone = 0.72, faintTone = 0.52, ghostTone = 0.28;
+
+  /// Ink at strength [t] on paper.
+  Color mix(double t) => Color.lerp(paper, ink, t)!;
 
   @override
   Shades copyWith() => this;

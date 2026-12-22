@@ -116,15 +116,109 @@ void main() {
   testWidgets('reduced motion stops everything that moves', (t) async {
     final app = await TestApp.open(t);
     app.services.weather.selectHour(8);
-    await t.pump();
-    await t.pump();
+    await settle(t);
     expect(t.binding.transientCallbackCount, 0);
+    expect(find.byKey(const Key('night-turn')), findsNothing);
   });
 
   testWidgets('clouds drift otherwise', (t) async {
     await TestApp.open(t, still: false);
     expect(t.binding.transientCallbackCount, greaterThan(0));
     expect(find.byType(Sky), findsOneWidget);
+  });
+
+  Brightness shown(WidgetTester t) =>
+      Theme.of(t.element(find.byKey(const Key('dial-face')))).brightness;
+
+  testWidgets('on Auto the app is dark for a night hour', (t) async {
+    final app = await TestApp.open(t);
+    expect(shown(t), Brightness.light);
+    app.services.weather.selectHour(5); // 8 PM
+    await settle(t);
+    expect(shown(t), Brightness.dark);
+    app.services.weather.backToNow();
+    await settle(t);
+    expect(shown(t), Brightness.light);
+  });
+
+  testWidgets('a theme chosen in settings wins over the hour', (t) async {
+    final app = await TestApp.open(t);
+    app.services.settings.setTheme(ThemeMode.light);
+    app.services.weather.selectHour(5);
+    await settle(t);
+    expect(shown(t), Brightness.light);
+    app.services.settings.setTheme(ThemeMode.dark);
+    app.services.weather.backToNow();
+    await settle(t);
+    expect(shown(t), Brightness.dark);
+  });
+
+  testWidgets('night spreads over the old screen, then clears it', (t) async {
+    final app = await TestApp.open(t, still: false);
+    await settle(t);
+    final old = find.byKey(const Key('night-turn'));
+    app.services.weather.selectHour(5);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(old, findsOneWidget);
+    // Back again before it has finished.
+    app.services.weather.backToNow();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(old, findsOneWidget);
+    await settle(t);
+    expect(old, findsNothing);
+    expect(shown(t), Brightness.light);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the small dial takes over once the dial is gone', (t) async {
+    final app = await TestApp.open(t, size: const Size(360, 640));
+    final bar = find.byKey(const Key('small-dial'));
+    Finder inBar(String s) =>
+        find.descendant(of: bar, matching: find.text(s));
+    expect(bar, findsNothing);
+    await show(t, find.text('Pressure'));
+    await t.pump();
+    expect(inBar('London'), findsOneWidget);
+    expect(inBar('3 PM, Sunny'), findsOneWidget);
+    expect(inBar('99°'), findsOneWidget);
+    app.services.weather.selectHour(10); // 1 AM
+    await t.pump();
+    expect(inBar('Tomorrow 1 AM, Clear'), findsOneWidget);
+    await t.tap(bar);
+    await settle(t);
+    expect(bar, findsNothing);
+  });
+
+  for (final (name, size, top, bottom) in [
+    ('iPhone 17 Pro Max', const Size(440, 956), 62.0, 34.0),
+    ('Pixel 10 Pro XL', const Size(448, 997), 50.0, 24.0),
+  ]) {
+    testWidgets('the small dial shows at the end of the page: $name',
+        (t) async {
+      await TestApp.open(t, size: size);
+      final pad = FakeViewPadding(top: top, bottom: bottom);
+      t.view
+        ..padding = pad
+        ..viewPadding = pad;
+      await t.pump();
+      expect(find.byKey(const Key('small-dial')), findsNothing);
+      await t.dragFrom(const Offset(30, 850), const Offset(0, -800));
+      await settle(t);
+      expect(find.byKey(const Key('small-dial')), findsOneWidget);
+    });
+  }
+
+  testWidgets('the small dial fits 200% text', (t) async {
+    await TestApp.open(t,
+        size: const Size(320, 640),
+        text: 2,
+        cities: [testCity(1, 'Llanfairpwllgwyngyll')]);
+    await show(t, find.text('Pressure'));
+    await t.pump();
+    expect(find.byKey(const Key('small-dial')), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('every tile opens its sheet except visibility and pressure',
@@ -180,7 +274,7 @@ void main() {
       await settle(t);
       expect(t.takeException(), isNull);
       for (final label in ['Rain', 'Wind', 'Sunrise']) {
-        await show(t, find.text(label).first);
+        await show(t, find.text(label, skipOffstage: false).first);
         await t.tap(find.text(label).first);
         await settle(t);
         expect(t.takeException(), isNull, reason: label);
