@@ -12,6 +12,7 @@ Forecast sampleForecast({
   Astro astro = const Astro(
       sunrise: '07:00 AM', sunset: '05:30 PM', moonPhase: 'Full Moon'),
   double liveTemp = 99,
+  double rainMm = 0,
 }) {
   final day0 = firstDay ?? DateTime.utc(2026, 12, 22);
   String two(int n) => n.toString().padLeft(2, '0');
@@ -39,7 +40,7 @@ Forecast sampleForecast({
             windKph: 10.0 + h,
             gustKph: 20.0 + h,
             uv: h > 7 && h < 17 ? 3 : 0,
-            precipMm: 0,
+            precipMm: rainMm,
             visKm: 10,
             pressureMb: 1012,
             dewC: 4,

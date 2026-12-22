@@ -22,11 +22,15 @@ class Forecast {
       current: current,
       days: [
         if (days is List)
-          for (final d in days) ForecastDay.fromJson(_map(d)),
+          for (final d in days)
+            if (DateTime.tryParse(_text(_map(d)['date'])) != null)
+              ForecastDay.fromJson(_map(d)),
       ],
       updatedEpoch: current.epoch,
     );
   }
+
+  bool get hasHours => days.any((d) => d.hours.isNotEmpty);
 
   final Place place;
   final Reading current;
@@ -172,9 +176,17 @@ class ForecastDay {
       astro: Astro.fromJson(_map(json['astro'])),
       hours: [
         if (hours is List)
-          for (final h in hours) Reading.fromJson(_map(h)),
+          for (final h in hours)
+            if (_isHour(h)) Reading.fromJson(_map(h)),
       ],
     );
+  }
+
+  static final _time = RegExp(r'^\d{4}-\d\d-\d\d \d\d:\d\d$');
+
+  static bool _isHour(Object? h) {
+    final json = _map(h);
+    return json['time_epoch'] is num && _time.hasMatch(_text(json['time']));
   }
 
   /// Date in the city, as `2026-12-22`.

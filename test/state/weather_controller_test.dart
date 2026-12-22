@@ -192,4 +192,22 @@ void main() {
     expect(w.forecast, isNull);
     expect(w.loading, isFalse);
   });
+
+  test('an unexpected error ends loading instead of hanging', () async {
+    final broken = _BrokenRepo(service.client, await tempBox(), now: () => now);
+    cities.add(city(1));
+    final w = WeatherController(
+        repo: broken, cities: cities, location: location, now: () => now);
+    await settle(w);
+    expect(w.loading, isFalse);
+    expect(w.failure, WeatherFailure.server);
+  }, timeout: const Timeout(Duration(seconds: 5)));
+}
+
+class _BrokenRepo extends WeatherRepository {
+  _BrokenRepo(super.client, super.box, {required super.now});
+
+  @override
+  Future<SavedForecast> refresh(String cityKey, String query) async =>
+      throw const FormatException('odd reply');
 }

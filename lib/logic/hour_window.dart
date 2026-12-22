@@ -108,7 +108,8 @@ HourSlot _slot(Reading hour,
   );
 }
 
-int _clockHour(Reading h) => DateTime.parse(h.time).hour;
+// Read as UTC: as phone time, an hour skipped by the phone's clock change moves.
+int _clockHour(Reading h) => DateTime.parse('${h.time}Z').hour;
 
 int _daysBetween(String from, String to) =>
     _dateOf(to).difference(_dateOf(from)).inDays;

@@ -75,4 +75,14 @@ void main() {
     expect([for (var i = 0; i < 3; i++) dayName(f, i, at1520)],
         ['Today', 'Tomorrow', 'Thu']);
   });
+
+  // Only bites when the phone's own clocks change, so also run this file with
+  // TZ=Europe/London and TZ=Africa/Cairo.
+  test("the phone's clock change does not move the city's hours", () {
+    for (final day in [DateTime.utc(2027, 3, 28), DateTime.utc(2027, 4, 30)]) {
+      final f = sampleForecast(firstDay: day);
+      final w = wholeDay(f, 0, day.add(const Duration(hours: 5)));
+      expect(w.slots.map((s) => s.clockHour), List.generate(24, (i) => i));
+    }
+  });
 }

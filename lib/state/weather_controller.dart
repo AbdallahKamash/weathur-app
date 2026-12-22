@@ -146,6 +146,10 @@ class WeatherController extends ChangeNotifier {
     } on WeatherException catch (e) {
       if (request != _request) return;
       failure = e.failure;
+    } catch (_) {
+      // Never leave the page loading, whatever went wrong.
+      if (request != _request) return;
+      failure = WeatherFailure.server;
     }
     loading = false;
     notifyListeners();

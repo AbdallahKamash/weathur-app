@@ -20,8 +20,10 @@ class WeatherRepository {
     if (text == null) return null;
     try {
       final json = jsonDecode(text) as Map<String, dynamic>;
+      final forecast = Forecast.fromJson(json['reply'] as Map<String, dynamic>);
+      if (!forecast.hasHours) return null;
       return (
-        forecast: Forecast.fromJson(json['reply'] as Map<String, dynamic>),
+        forecast: forecast,
         fetchedAt: DateTime.fromMillisecondsSinceEpoch(json['fetched'] as int),
       );
     } catch (_) {
@@ -31,12 +33,19 @@ class WeatherRepository {
 
   Future<SavedForecast> refresh(String cityKey, String query) async {
     final reply = await _client.forecast(query);
+    final forecast = Forecast.fromJson(reply);
+    // Checked before saving, so a broken reply can't replace a good forecast.
+    if (!forecast.hasHours) throw const WeatherException(WeatherFailure.server);
     final fetchedAt = _now();
-    await _box.put(
-        cityKey,
-        jsonEncode(
-            {'fetched': fetchedAt.millisecondsSinceEpoch, 'reply': reply}));
-    return (forecast: Forecast.fromJson(reply), fetchedAt: fetchedAt);
+    try {
+      await _box.put(
+          cityKey,
+          jsonEncode(
+              {'fetched': fetchedAt.millisecondsSinceEpoch, 'reply': reply}));
+    } catch (_) {
+      // Storage may be full. The forecast can still be shown.
+    }
+    return (forecast: forecast, fetchedAt: fetchedAt);
   }
 
   Future<List<Place>> search(String text) => _client.search(text);

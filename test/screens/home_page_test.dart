@@ -249,4 +249,17 @@ void main() {
     expect(agoText(const Duration(hours: 30)), 'yesterday');
     expect(agoText(const Duration(hours: 50)), '2 days ago');
   });
+
+  testWidgets('the Rain tile shows the amount in the chosen unit', (t) async {
+    final app = await TestApp.open(t,
+        size: const Size(360, 640), saved: sampleForecast(rainMm: 25.4));
+    app.services.weather.selectHour(1);
+    await t.pump();
+    expect(onTile('Rain', '25.4 mm'), findsOneWidget);
+    app.services.settings
+        .setUnits(app.services.settings.units.copyWith(inches: true));
+    await t.pump();
+    expect(onTile('Rain', '1.00 in'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
 }

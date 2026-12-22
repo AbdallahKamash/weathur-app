@@ -127,4 +127,12 @@ void main() {
       expect(e.toString(), isNot(contains('SECRET')));
     }
   });
+
+  test('an hour without a readable time is skipped', () {
+    final json = fixture();
+    final hours = (json['forecast'] as Map)['forecastday'][0]['hour'] as List;
+    (hours[3] as Map).remove('time');
+    (hours[4] as Map)['time'] = 'soon';
+    expect(Forecast.fromJson(json).days.first.hours, hasLength(22));
+  });
 }
