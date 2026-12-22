@@ -1,0 +1,41 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:weathur_app/data/weather_client.dart';
+import 'package:weathur_app/data/weather_repository.dart';
+
+import '../support/fakes.dart';
+import '../support/sample_forecast.dart';
+
+void main() {
+  final now = DateTime.utc(2026, 12, 22, 15, 20);
+
+  test('keeps each city apart, with when it was fetched', () async {
+    final service = FakeService()
+      ..onRequest = (r) async => FakeService.reply(
+          sampleForecast(name: r.url.queryParameters['q']!));
+    final repo = WeatherRepository(service.client, await tempBox(), now: () => now);
+    expect(repo.cached('id:1'), isNull);
+    await repo.refresh('id:1', 'one');
+    await repo.refresh('id:2', 'two');
+    expect(repo.cached('id:1')!.forecast.place.name, 'one');
+    expect(repo.cached('id:2')!.forecast.place.name, 'two');
+    expect(repo.cached('id:1')!.fetchedAt.isAtSameMomentAs(now), isTrue);
+  });
+
+  test('a failed refresh leaves the saved forecast alone', () async {
+    final service = FakeService()
+      ..onRequest = (_) async => FakeService.reply(sampleForecast());
+    final repo = WeatherRepository(service.client, await tempBox(), now: () => now);
+    await repo.refresh('id:1', 'x');
+    service.onRequest = (r) async => throw http.ClientException('down', r.url);
+    await expectLater(repo.refresh('id:1', 'x'), throwsA(isA<WeatherException>()));
+    expect(repo.cached('id:1'), isNotNull);
+  });
+
+  test('damaged saved data counts as none', () async {
+    final box = await tempBox();
+    await box.put('id:1', '{broken');
+    final repo = WeatherRepository(FakeService().client, box, now: () => now);
+    expect(repo.cached('id:1'), isNull);
+  });
+}
