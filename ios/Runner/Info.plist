@@ -46,9 +46,7 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-<string>This app needs your location to provide nearby features.</string>
+<string>Your location is used to show the weather where you are.</string>
 
-<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-<string>This app needs your location even when running in background.</string>
 </dict>
 </plist>
