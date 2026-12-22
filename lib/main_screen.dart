@@ -11,7 +11,6 @@ import 'package:weathur_app/vars.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:percentages_with_animation/percentages_with_animation.dart';
 import 'package:radial_progress/radial_progress.dart';
@@ -150,7 +149,7 @@ class _MainScreenState extends State<MainScreen> {
               alignment: Alignment.bottomLeft,
               children: [
                 Icon(
-                  Symbols.expand_more_rounded,
+                  Icons.expand_more_rounded,
                   size: 12,
                   weight: 700,
                   opticalSize: 20,
