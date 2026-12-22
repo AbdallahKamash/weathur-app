@@ -21,6 +21,7 @@ class Shades extends ThemeExtension<Shades> {
   /// Hours already past.
   Color get ghost => _mix(0.28);
   Color get track => _mix(0.14);
+  Color get cloud => _mix(0.1);
   Color get tile => _mix(0.06);
 
   Color _mix(double t) => Color.lerp(paper, ink, t)!;

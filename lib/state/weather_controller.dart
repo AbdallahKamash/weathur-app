@@ -25,6 +25,7 @@ class WeatherController extends ChangeNotifier {
 
   static const _staleAfter = Duration(minutes: 30);
   static const _forgetHourAfter = Duration(minutes: 10);
+  static const _airExpires = Duration(hours: 3);
 
   final WeatherRepository _repo;
   final CitiesController _cities;
@@ -51,6 +52,24 @@ class WeatherController extends ChangeNotifier {
   bool get hasHours => _window.slots.isNotEmpty;
   int get selected => _selected;
   HourSlot? get slot => hasHours ? _window.slots[_selected] : null;
+
+  /// The day the selected hour belongs to.
+  ForecastDay? get day {
+    final f = forecast, s = slot;
+    if (f == null || s == null) return null;
+    for (var i = 0; i < f.days.length; i++) {
+      if (dayOffsetOf(f, i, _now()) == s.dayOffset) return f.days[i];
+    }
+    return null;
+  }
+
+  /// Only ever known for the moment of the reading, so it expires.
+  AirQuality? get air {
+    final f = forecast;
+    if (f == null) return null;
+    final read = DateTime.fromMillisecondsSinceEpoch(f.updatedEpoch * 1000);
+    return _now().difference(read) < _airExpires ? f.current.air : null;
+  }
 
   /// The day opened from the list, or null while the dial shows the next hours.
   int? get dayIndex => _dayIndex;

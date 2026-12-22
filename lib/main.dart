@@ -1,42 +1,59 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:weathur_app/app.dart';
 import 'package:weathur_app/config.dart';
-import 'package:weathur_app/forecast.dart' as fc;
-import 'package:weathur_app/main_screen.dart';
-import 'package:weathur_app/welcome_screen.dart';
-import 'package:hive_flutter/adapters.dart';
-import 'vars.dart';
+import 'package:weathur_app/data/location_source.dart';
+import 'package:weathur_app/data/weather_client.dart';
+import 'package:weathur_app/data/weather_repository.dart';
+import 'package:weathur_app/services.dart';
+import 'package:weathur_app/state/cities_controller.dart';
+import 'package:weathur_app/state/settings_controller.dart';
+import 'package:weathur_app/state/weather_controller.dart';
 
 Future<void> main() async {
   assert(
     weatherApiKey.isNotEmpty,
     'WEATHER_API_KEY is missing. Run with --dart-define-from-file=config.json',
   );
-  await Hive.initFlutter();
-  Hive.registerAdapter(fc.ForecastAdapter());
-  Hive.registerAdapter(fc.CurrentAdapter());
-  Hive.registerAdapter(fc.CurrentConditionAdapter());
-  Hive.registerAdapter(fc.ForecastClassAdapter());
-  Hive.registerAdapter(fc.ForecastdayAdapter());
-  Hive.registerAdapter(fc.AstroAdapter());
-  Hive.registerAdapter(fc.DayAdapter());
-  Hive.registerAdapter(fc.DayConditionAdapter());
-  Hive.registerAdapter(fc.HourAdapter());
-  Hive.registerAdapter(fc.LocationAdapter());
   WidgetsFlutterBinding.ensureInitialized();
-  forecastBox = await Hive.openBox<fc.Forecast>('forecast');
-  runApp(const MyApp());
+  await Hive.initFlutter();
+  final prefs = await SharedPreferences.getInstance();
+  final box = await _openForecasts();
+
+  final repo = WeatherRepository(
+      WeatherClient(http.Client(), apiKey: weatherApiKey), box,
+      now: DateTime.now);
+  final cities = CitiesController(prefs);
+  final location = DeviceLocation();
+  runApp(WeathurApp(
+    services: AppServices(
+      settings: SettingsController(prefs,
+          region: PlatformDispatcher.instance.locale.countryCode),
+      cities: cities,
+      weather: WeatherController(
+          repo: repo, cities: cities, location: location, now: DateTime.now),
+      repo: repo,
+      location: location,
+    ),
+  ));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    fss = forecastBox.get('forecast');
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'ClashDisplay', useMaterial3: true),
-      home: (fss != null) ? const MainScreen() :  const WelcomeScreen(),
-    );
+Future<Box<String>> _openForecasts() async {
+  const name = 'forecasts_v2';
+  try {
+    // Left behind by the first version of the app.
+    await Hive.deleteBoxFromDisk('forecast');
+  } catch (_) {}
+  try {
+    return await Hive.openBox<String>(name);
+  } catch (_) {
+    // Only a cache: start again if the file is damaged.
+    await Hive.deleteBoxFromDisk(name);
+    return Hive.openBox<String>(name);
   }
 }
