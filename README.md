@@ -4,6 +4,18 @@ A black and white Flutter weather app using [WeatherAPI](https://www.weatherapi.
 The sun is the control: each of its 24 rays is an hour, and a longer ray is a
 warmer one. Drag around the ring to see the weather at that time.
 
+**iPhone**
+
+<p>
+  <img src="docs/screenshots/ios-dial.png" width="19%" alt="Sun dial at noon in London on iPhone">
+  <img src="docs/screenshots/ios-dark.png" width="19%" alt="Sun dial at 9 PM on iPhone, dark with clouds">
+  <img src="docs/screenshots/ios-wind.png" width="19%" alt="Wind speed for each hour, with gusts and direction">
+  <img src="docs/screenshots/ios-widgets.png" width="19%" alt="Large and medium widgets on an iPhone Home Screen">
+  <img src="docs/screenshots/ios-lock.png" width="19%" alt="Rectangular and circular widgets on the iPhone Lock Screen">
+</p>
+
+**Android**
+
 <p>
   <img src="docs/screenshots/dial.png" width="24%" alt="Sun dial at noon in London, with clouds drifting behind it">
   <img src="docs/screenshots/dark.png" width="24%" alt="Sun dial before sunrise, dark with stars">
