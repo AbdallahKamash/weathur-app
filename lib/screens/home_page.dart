@@ -323,6 +323,7 @@ class _Details extends StatelessWidget {
             Tile(
               label: 'Rain',
               value: percent(r.rainChance),
+              detail: units.rain(r.precipMm),
               glyph: const Icon(Icons.water_drop_rounded, size: 20),
               onTap: () => open(DetailKind.rain),
             ),

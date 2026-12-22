@@ -42,11 +42,15 @@ class Tile extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.detail,
     this.glyph,
     this.onTap,
   });
 
   final String label, value;
+
+  /// A smaller second reading, under the value.
+  final String? detail;
   final Widget? glyph;
   final VoidCallback? onTap;
 
@@ -76,6 +80,7 @@ class Tile extends StatelessWidget {
             child: Text(value,
                 maxLines: 1, softWrap: false, style: text.titleMedium),
           ),
+          if (detail != null) Text(detail!, style: text.labelMedium),
         ],
       ),
     );
