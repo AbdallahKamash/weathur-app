@@ -5,7 +5,8 @@ class Shades extends ThemeExtension<Shades> {
   const Shades._(this.ink, this.paper);
 
   static const _black = Color(0xFF1C1C20), _white = Color(0xFFF7F7F7);
-  static const light = Shades._(_black, _white), dark = Shades._(_white, _black);
+  static const light = Shades._(_black, _white),
+      dark = Shades._(_white, _black);
 
   static Shades of(BuildContext context) =>
       Theme.of(context).extension<Shades>() ?? light;
@@ -32,7 +33,8 @@ class Shades extends ThemeExtension<Shades> {
   @override
   Shades lerp(Shades? other, double t) => other == null
       ? this
-      : Shades._(Color.lerp(ink, other.ink, t)!, Color.lerp(paper, other.paper, t)!);
+      : Shades._(
+          Color.lerp(ink, other.ink, t)!, Color.lerp(paper, other.paper, t)!);
 }
 
 abstract final class Space {
@@ -52,7 +54,8 @@ abstract final class Motion {
 ThemeData appTheme(Brightness brightness) {
   final c = brightness == Brightness.light ? Shades.light : Shades.dark;
   final base = ThemeData(brightness: brightness, fontFamily: 'ClashDisplay');
-  TextStyle style(double size, FontWeight weight, {double? height, Color? color}) =>
+  TextStyle style(double size, FontWeight weight,
+          {double? height, Color? color}) =>
       TextStyle(
         fontFamily: 'ClashDisplay',
         fontSize: size,
@@ -66,8 +69,8 @@ ThemeData appTheme(Brightness brightness) {
     extensions: [c],
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
-    colorScheme: ColorScheme.fromSeed(seedColor: c.ink, brightness: brightness)
-        .copyWith(
+    colorScheme:
+        ColorScheme.fromSeed(seedColor: c.ink, brightness: brightness).copyWith(
       primary: c.ink,
       onPrimary: c.paper,
       surface: c.paper,

@@ -27,6 +27,12 @@ class HourBars extends StatelessWidget {
   /// Value at full height. Without it, the highest hour fills the chart.
   final double? top;
 
+  static String _when(HourSlot s) => switch (s.dayOffset) {
+        0 => 'at ${hourLabel(s.clockHour)}',
+        1 => 'tomorrow at ${hourLabel(s.clockHour)}',
+        _ => 'on ${s.dayLabel} at ${hourLabel(s.clockHour)}',
+      };
+
   @override
   Widget build(BuildContext context) {
     final c = Shades.of(context), text = Theme.of(context).textTheme;
@@ -37,7 +43,7 @@ class HourBars extends StatelessWidget {
         ? 'No hourly data'
         : peak == 0
             ? 'Stays at ${format(0)}'
-            : 'Highest ${format(peak)} at ${slotLabel(at!)}';
+            : 'Highest ${format(peak)} ${_when(at!)}';
     return Semantics(
       label: '$title. $summary',
       excludeSemantics: true,

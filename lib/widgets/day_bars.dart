@@ -68,7 +68,7 @@ class _DayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Shades.of(context), text = Theme.of(context).textTheme;
     final scale = textScaleOf(context);
-    final title = Text(name, style: text.titleMedium);
+    final title = Text(name, maxLines: 1, style: text.titleMedium);
     final bar = Row(children: [
       SizedBox(
         width: 40 * scale,
@@ -107,12 +107,12 @@ class _DayRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: Space.l, vertical: Space.l),
           child: LayoutBuilder(
-            builder: (context, box) => box.maxWidth / scale < 270
+            builder: (context, box) => box.maxWidth / scale < 286
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [title, const SizedBox(height: Space.s), bar])
                 : Row(children: [
-                    SizedBox(width: 92 * scale, child: title),
+                    SizedBox(width: 108 * scale, child: title),
                     Expanded(child: bar),
                   ]),
           ),
@@ -136,8 +136,8 @@ class _BarPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas
       ..drawLine(Offset(r, r), Offset(r + run, r), pen..color = track)
-      ..drawLine(Offset(r + run * from, r), Offset(r + run * to, r),
-          pen..color = ink);
+      ..drawLine(
+          Offset(r + run * from, r), Offset(r + run * to, r), pen..color = ink);
   }
 
   @override

@@ -76,8 +76,12 @@ class DialPainter extends CustomPainter {
       canvas.drawLine(at(h + 0.0, _rayStart), at(h + 0.0, end), ray);
     }
     if (look.seam case final hour?) {
-      canvas.drawCircle(
-          at(hour - 0.5, 0.965), r * 0.014, Paint()..color = colors.ink);
+      canvas.drawLine(
+          at(hour - 0.5, 0.6),
+          at(hour - 0.5, 0.93),
+          Paint()
+            ..strokeWidth = 1.5
+            ..color = colors.mid);
     }
 
     final disc = Path()
@@ -90,8 +94,7 @@ class DialPainter extends CustomPainter {
     final away = lerpDouble(1.75, 1.33, look.moon)! * r * discRadius;
     final bite = Path()
       ..addOval(Rect.fromCircle(
-        center:
-            c + Offset(cos(moonBiteAngle), sin(moonBiteAngle)) * away,
+        center: c + Offset(cos(moonBiteAngle), sin(moonBiteAngle)) * away,
         radius: r * discRadius * 0.66,
       ));
     canvas.drawPath(Path.combine(PathOperation.difference, disc, bite),

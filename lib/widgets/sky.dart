@@ -9,8 +9,12 @@ Falling fallingFor(int code) {
     1063, 1069, 1072, 1204, 1207, 1237, 1240, 1243, 1246, //
     1249, 1252, 1261, 1264, 1273, 1276,
   };
-  if (snow.contains(code) || (code >= 1210 && code <= 1225)) return Falling.snow;
-  if (rain.contains(code) || (code >= 1150 && code <= 1201)) return Falling.rain;
+  if (snow.contains(code) || (code >= 1210 && code <= 1225)) {
+    return Falling.snow;
+  }
+  if (rain.contains(code) || (code >= 1150 && code <= 1201)) {
+    return Falling.rain;
+  }
   return Falling.nothing;
 }
 
@@ -52,7 +56,7 @@ class _SkyState extends State<Sky> with SingleTickerProviderStateMixin {
       child: ExcludeSemantics(
         child: RepaintBoundary(
           child: TweenAnimationBuilder<double>(
-            tween: Tween(end: (widget.cloud ?? 0) / 100 * 12),
+            tween: Tween(end: ((widget.cloud ?? 0) / 100 * 12).roundToDouble()),
             duration: Motion.reduced(context) ? Duration.zero : Motion.turn,
             builder: (context, amount, _) => CustomPaint(
               size: Size.infinite,
@@ -115,7 +119,8 @@ class _SkyPainter extends CustomPainter {
       final x = size.width * _scatter(i, 5);
       final speed = snow ? 14 + i % 5 : 70 + i % 9;
       final y =
-          ((drift.value * speed + _scatter(i, 7)) % 1) * (size.height + 20) - 10;
+          ((drift.value * speed + _scatter(i, 7)) % 1) * (size.height + 20) -
+              10;
       if (snow) {
         canvas.drawCircle(Offset(x, y), 2.5, pen);
       } else {

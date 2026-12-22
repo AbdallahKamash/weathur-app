@@ -73,7 +73,8 @@ class Tile extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value, style: text.titleMedium),
+            child: Text(value,
+                maxLines: 1, softWrap: false, style: text.titleMedium),
           ),
         ],
       ),
@@ -146,7 +147,7 @@ class UvRing extends StatelessWidget {
 
   final double? uv;
 
-  static double fill(double? uv) => ((uv ?? 0) / 11).clamp(0.0, 1.0);
+  static double fill(double? uv) => ((uv ?? 0).round() / 11).clamp(0.0, 1.0);
 
   @override
   Widget build(BuildContext context) {

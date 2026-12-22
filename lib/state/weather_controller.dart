@@ -76,7 +76,9 @@ class WeatherController extends ChangeNotifier {
   bool get atNow => _dayIndex == null && _selected == 0;
 
   void selectHour(int index) {
-    if (index == _selected || index < 0 || index >= _window.slots.length) return;
+    if (index == _selected || index < 0 || index >= _window.slots.length) {
+      return;
+    }
     _selected = index;
     notifyListeners();
   }

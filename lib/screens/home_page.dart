@@ -37,8 +37,8 @@ class _HomePageState extends State<HomePage> {
       onHide: () => _app.weather.onPause(),
       onShow: () => _app.weather.onResume(),
     );
-    _minute = Timer.periodic(
-        const Duration(minutes: 1), (_) => _app.weather.tick());
+    _minute =
+        Timer.periodic(const Duration(minutes: 1), (_) => _app.weather.tick());
   }
 
   @override
@@ -70,7 +70,7 @@ class _HomePageState extends State<HomePage> {
           builder: (context, _) {
             if (!weather.hasHours) {
               return Column(children: [
-                const _Header(),
+                _Header(app: _app),
                 Expanded(child: _nothingToShow()),
               ]);
             }
@@ -108,9 +108,9 @@ class _HomePageState extends State<HomePage> {
             physics: always,
             padding: EdgeInsets.only(bottom: bottom),
             child: Column(children: [
-              const _Header(),
+              _Header(app: _app),
               // Leaves room for the header and buttons in landscape.
-              _DialArea(maxHeight: max(230, box.maxHeight - 150)),
+              _DialArea(app: _app, maxHeight: max(230, box.maxHeight - 150)),
             ]),
           ),
         ),
@@ -119,7 +119,7 @@ class _HomePageState extends State<HomePage> {
             physics: always,
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(Space.s, Space.l, Space.l, bottom),
-            child: _Details(onOpenDay: _openDay),
+            child: _Details(app: _app, onOpenDay: _openDay),
           ),
         ),
       ]);
@@ -129,12 +129,12 @@ class _HomePageState extends State<HomePage> {
       controller: _scroll,
       padding: EdgeInsets.only(bottom: bottom),
       child: Column(children: [
-        const _Header(),
-        const _DialArea(maxHeight: 420),
+        _Header(app: _app),
+        _DialArea(app: _app, maxHeight: 420),
         const SizedBox(height: Space.xl),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.l),
-          child: _Details(onOpenDay: _openDay),
+          child: _Details(app: _app, onOpenDay: _openDay),
         ),
       ]),
     );
@@ -152,11 +152,14 @@ String agoText(Duration age) => age.inMinutes < 1
                 : '${age.inDays} days ago';
 
 class _Header extends StatelessWidget {
-  const _Header();
+  // Passed in, so the header is rebuilt whenever the page is.
+  const _Header({required this.app});
+
+  final AppServices app;
 
   @override
   Widget build(BuildContext context) {
-    final app = AppServices.of(context), weather = app.weather;
+    final weather = app.weather;
     final city = app.cities.active;
     final text = Theme.of(context).textTheme;
     final name = city == null
@@ -231,13 +234,14 @@ class _Header extends StatelessWidget {
 }
 
 class _DialArea extends StatelessWidget {
-  const _DialArea({required this.maxHeight});
+  const _DialArea({required this.app, required this.maxHeight});
 
+  final AppServices app;
   final double maxHeight;
 
   @override
   Widget build(BuildContext context) {
-    final app = AppServices.of(context), weather = app.weather;
+    final weather = app.weather;
     final now = weather.slot!.reading;
     final last = weather.window.slots.length - 1;
     return Column(children: [
@@ -268,14 +272,16 @@ class _DialArea extends StatelessWidget {
                 ? () => weather.selectHour(weather.selected - 1)
                 : null,
           ),
-          // Keeps its place while hidden, so the others don't move.
-          Visibility(
-            visible: !weather.atNow,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: PillButton(label: 'Now', onPressed: weather.backToNow),
-          ),
+          // Keeps its place while hidden, so the others don't move, unless
+          // large text already needs a second line.
+          if (!weather.atNow || textScaleOf(context) < 1.3)
+            Visibility(
+              visible: !weather.atNow,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: PillButton(label: 'Now', onPressed: weather.backToNow),
+            ),
           PillButton(
             label: 'Later',
             onPressed: weather.selected < last
@@ -289,13 +295,14 @@ class _DialArea extends StatelessWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.onOpenDay});
+  const _Details({required this.app, required this.onOpenDay});
 
+  final AppServices app;
   final ValueChanged<int> onOpenDay;
 
   @override
   Widget build(BuildContext context) {
-    final app = AppServices.of(context), weather = app.weather;
+    final weather = app.weather;
     final units = app.settings.units;
     final r = weather.slot!.reading, astro = weather.day?.astro;
     final text = Theme.of(context).textTheme;

@@ -69,7 +69,10 @@ class _CitySheetState extends State<_CitySheet> {
       final found = await _app.repo.search(text);
       if (!mounted || request != _request) return;
       setState(() {
-        _results = [for (final p in found) if (p.id != null) p];
+        _results = [
+          for (final p in found)
+            if (p.id != null) p
+        ];
         _notice = _results!.isEmpty ? 'No places match "$text".' : null;
       });
     } on WeatherException catch (e) {
@@ -127,7 +130,8 @@ class _CitySheetState extends State<_CitySheet> {
         final here = all.where((c) => c.isHere).firstOrNull;
         final saved = all.where((c) => !c.isHere).toList();
         return Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          padding:
+              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: SizedBox(
             height: MediaQuery.sizeOf(context).height * 0.86,
             child: CustomScrollView(
@@ -180,7 +184,8 @@ class _CitySheetState extends State<_CitySheet> {
                     if (_searching) ...[
                       if (_results == null)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: Space.m),
+                          padding:
+                              const EdgeInsets.symmetric(vertical: Space.m),
                           child: Text('Searching…', style: text.bodyLarge),
                         ),
                       for (final p in _results ?? const <Place>[])
@@ -285,8 +290,8 @@ class _CitySheetState extends State<_CitySheet> {
         margin: const EdgeInsets.only(bottom: Space.s),
         padding: const EdgeInsets.symmetric(horizontal: Space.xl),
         alignment: Alignment.centerRight,
-        decoration: BoxDecoration(
-            color: colors.ink, borderRadius: Space.tileRadius),
+        decoration:
+            BoxDecoration(color: colors.ink, borderRadius: Space.tileRadius),
         child: Text('Remove',
             style: Theme.of(context)
                 .textTheme
@@ -391,9 +396,8 @@ class _Row extends StatelessWidget {
           color: c.tile,
           shape: RoundedRectangleBorder(
             borderRadius: Space.tileRadius,
-            side: selected
-                ? BorderSide(color: c.ink, width: 2)
-                : BorderSide.none,
+            side:
+                selected ? BorderSide(color: c.ink, width: 2) : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(

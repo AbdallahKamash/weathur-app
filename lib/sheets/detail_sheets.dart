@@ -105,16 +105,17 @@ class _DetailSheet extends StatelessWidget {
               title: 'Rain',
               when: when,
               value: percent(r.rainChance),
-              chart: chart('Chance by hour', (r) => r.rainChance?.toDouble(),
-                  percent,
+              chart: chart(
+                  'Chance by hour', (r) => r.rainChance?.toDouble(), percent,
                   top: 100),
               facts: {
                 'Expected this hour': units.rain(r.precipMm),
                 slot.dayOffset == 0
-                    ? 'Total today'
-                    : slot.dayOffset == 1
-                        ? 'Total tomorrow'
-                        : 'Total ${slot.dayLabel}': units.rain(day?.totalPrecipMm),
+                        ? 'Total today'
+                        : slot.dayOffset == 1
+                            ? 'Total tomorrow'
+                            : 'Total ${slot.dayLabel}':
+                    units.rain(day?.totalPrecipMm),
               },
             ),
           DetailKind.wind => _Layout(
@@ -226,9 +227,10 @@ class _Layout extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: Space.s),
                 child: Row(children: [
-                  Expanded(child: Text(key, style: text.bodyLarge)),
+                  Expanded(flex: 3, child: Text(key, style: text.bodyLarge)),
                   const SizedBox(width: Space.m),
-                  Flexible(
+                  Expanded(
+                      flex: 2,
                       child: Text(fact,
                           textAlign: TextAlign.end, style: text.titleMedium)),
                 ]),

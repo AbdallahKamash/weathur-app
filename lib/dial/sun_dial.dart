@@ -32,8 +32,7 @@ class SunDial extends StatefulWidget {
   State<SunDial> createState() => _SunDialState();
 }
 
-class _SunDialState extends State<SunDial>
-    with SingleTickerProviderStateMixin {
+class _SunDialState extends State<SunDial> with SingleTickerProviderStateMixin {
   late final _turn = AnimationController(vsync: this, duration: Motion.turn);
   DialLook? _from, _to;
   Shades? _colors;
@@ -70,8 +69,7 @@ class _SunDialState extends State<SunDial>
   void _retarget() {
     final colors = Shades.of(context);
     final next = _build(colors);
-    final jump =
-        _to == null || _colors != colors || Motion.reduced(context);
+    final jump = _to == null || _colors != colors || Motion.reduced(context);
     _from = jump ? null : _look;
     _to = next;
     _colors = colors;
@@ -198,7 +196,8 @@ class _SunDialState extends State<SunDial>
                     painter: DialPainter(_look, Shades.of(context)),
                     child: child,
                   ),
-                  child: _Centre(slot: _slots[i], units: widget.units, size: _size),
+                  child: _Centre(
+                      slot: _slots[i], units: widget.units, size: _size),
                 ),
               ),
             ),

@@ -46,7 +46,8 @@ class _SettingsSheet extends StatelessWidget {
                 ChoicePill(
                   options: const {false: '°C', true: '°F'},
                   value: u.fahrenheit,
-                  onChanged: (v) => settings.setUnits(u.copyWith(fahrenheit: v)),
+                  onChanged: (v) =>
+                      settings.setUnits(u.copyWith(fahrenheit: v)),
                 ),
               ),
               row(

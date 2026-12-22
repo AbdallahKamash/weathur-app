@@ -29,7 +29,8 @@ class City {
       lon: p.lon);
 
   factory City.fromJson(Map<String, dynamic> j) {
-    final lat = (j['lat'] as num).toDouble(), lon = (j['lon'] as num).toDouble();
+    final lat = (j['lat'] as num).toDouble(),
+        lon = (j['lon'] as num).toDouble();
     final id = j['id'] as int?;
     final name = j['name'] as String;
     if (id == null) return City.here(lat: lat, lon: lon, name: name);
@@ -132,7 +133,8 @@ class CitiesController extends ChangeNotifier {
     final index = _cities.indexWhere((c) => c.key == key);
     if (index < 0) return;
     final wasActive = active?.key == key;
-    _removed = (city: _cities.removeAt(index), index: index, wasActive: wasActive);
+    _removed =
+        (city: _cities.removeAt(index), index: index, wasActive: wasActive);
     if (wasActive) {
       _activeKey = _cities.isEmpty
           ? null

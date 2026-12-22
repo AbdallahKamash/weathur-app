@@ -14,7 +14,14 @@ class Units {
 
   static const _american = {'US', 'PR', 'GU', 'VI', 'AS', 'MP'};
   static const _fahrenheit = {
-    ..._american, 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH', 'LR',
+    ..._american,
+    'BS',
+    'BZ',
+    'KY',
+    'PW',
+    'FM',
+    'MH',
+    'LR',
   };
 
   final bool fahrenheit, miles, inches;

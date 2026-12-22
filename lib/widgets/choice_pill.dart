@@ -45,8 +45,8 @@ class ChoicePill<T> extends StatelessWidget {
                   ),
                   child: Text(label,
                       textAlign: TextAlign.center,
-                      style: text.labelLarge!.copyWith(
-                          color: key == value ? c.paper : c.ink)),
+                      style: text.labelLarge!
+                          .copyWith(color: key == value ? c.paper : c.ink)),
                 ),
               ),
             ),

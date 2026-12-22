@@ -79,7 +79,8 @@ class _WelcomePageState extends State<WelcomePage> {
           final wide = box.maxWidth > box.maxHeight;
           return SingleChildScrollView(
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight),
+              constraints: BoxConstraints(
+                  minHeight: box.maxHeight, minWidth: box.maxWidth),
               child: Padding(
                 padding: const EdgeInsets.all(Space.xl),
                 child: Flex(
@@ -109,8 +110,8 @@ class _Artwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Shades.of(context).ink;
-    final sun = size / 1.6;
+    final colors = Shades.of(context), color = colors.ink;
+    final sun = size / 1.55;
     return ExcludeSemantics(
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
@@ -127,11 +128,16 @@ class _Artwork extends StatelessWidget {
               child: Icon(Icons.cloud, size: size * 0.9, color: color),
             ),
             Positioned(
-              left: size * (0.14 + 0.28 * t),
-              top: size * (0.2 + 0.18 * t),
-              child: Transform.rotate(
-                angle: (1 - t) * -1.2,
-                child: Icon(Icons.sunny, size: sun, color: color),
+              left: size * (0.12 + 0.24 * t),
+              top: size * (0.16 + 0.2 * t),
+              child: DecoratedBox(
+                // Cut out of the cloud, so all eight rays can be seen.
+                decoration:
+                    BoxDecoration(shape: BoxShape.circle, color: colors.paper),
+                child: Transform.rotate(
+                  angle: (1 - t) * -1.2,
+                  child: Icon(Icons.sunny, size: sun, color: color),
+                ),
               ),
             ),
           ]),

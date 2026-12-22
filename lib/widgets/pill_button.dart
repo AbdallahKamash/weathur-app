@@ -35,8 +35,8 @@ class PillButton extends StatelessWidget {
             color: s.contains(WidgetState.disabled) ? c.ghost : c.ink)),
         backgroundColor: WidgetStateProperty.resolveWith(
             (s) => filled(s) ? c.ink : c.ink.withValues(alpha: 0)),
-        foregroundColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.disabled)
+        foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.disabled)
                 ? c.faint
                 : filled(s)
                     ? c.paper
