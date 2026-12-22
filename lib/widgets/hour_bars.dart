@@ -58,7 +58,7 @@ class HourBars extends StatelessWidget {
               child: CustomPaint(
                 size: Size(box.maxWidth, 96),
                 painter: _BarsPainter(values, max(top ?? peak ?? 1, 0.001),
-                    selected, c.ink, c.ghost),
+                    selected, c.ink, c.faint),
               ),
             ),
           ),

@@ -44,3 +44,6 @@ app.*.map.json
 
 # Local API keys
 /config.json
+
+# Kotlin build sessions
+/android/.kotlin/
