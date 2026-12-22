@@ -45,3 +45,10 @@ Pass the same flag to `flutter build`.
 
 The iPhone app's ID and team are in `ios/Flutter/Weathur.xcconfig`.
 `ios/Tools/check_widgets.sh` checks the iPhone widgets against the app on a Mac.
+
+## License
+
+Copyright © 2023–2026 Abdallah Kamash. **All rights reserved.**
+
+This code is not open source. You may not use, copy, modify or distribute any
+part of it without written permission from me. See [LICENSE](LICENSE).
